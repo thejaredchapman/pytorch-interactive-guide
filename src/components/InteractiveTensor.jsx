@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { motion } from 'framer-motion'
 
 function getColor(value, maxVal) {
@@ -9,7 +9,19 @@ function getColor(value, maxVal) {
   return `hsl(${hue}, ${sat}%, ${light}%)`
 }
 
+function useIsMobile(breakpoint = 480) {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= breakpoint)
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`)
+    const handler = (e) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [breakpoint])
+  return isMobile
+}
+
 export default function InteractiveTensor({ accentColor }) {
+  const isMobile = useIsMobile()
   const [rows, setRows] = useState(3)
   const [cols, setCols] = useState(4)
   const [fillType, setFillType] = useState('random')
@@ -79,16 +91,16 @@ export default function InteractiveTensor({ accentColor }) {
         </label>
       </div>
 
-      <div style={{ marginBottom: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: accentColor }}>
+      <div style={{ marginBottom: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: isMobile ? 12 : 13, color: accentColor, overflowWrap: 'break-word' }}>
         &gt;&gt;&gt; x = {getCode()}
       </div>
 
-      <div style={{ marginBottom: 12, fontSize: 13, color: 'var(--text-muted)' }}>
-        Shape: <strong style={{ color: 'var(--text-primary)' }}>torch.Size([{rows}, {cols}])</strong>
-        &nbsp;&nbsp;|&nbsp;&nbsp;
-        dtype: <strong style={{ color: 'var(--text-primary)' }}>{fillType === 'arange' ? 'torch.int64' : 'torch.float32'}</strong>
-        &nbsp;&nbsp;|&nbsp;&nbsp;
-        Elements: <strong style={{ color: 'var(--text-primary)' }}>{rows * cols}</strong>
+      <div style={{ marginBottom: 12, fontSize: isMobile ? 12 : 13, color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', gap: isMobile ? '4px 12px' : '0' }}>
+        <span>Shape: <strong style={{ color: 'var(--text-primary)' }}>torch.Size([{rows}, {cols}])</strong></span>
+        {!isMobile && <span>&nbsp;&nbsp;|&nbsp;&nbsp;</span>}
+        <span>dtype: <strong style={{ color: 'var(--text-primary)' }}>{fillType === 'arange' ? 'torch.int64' : 'torch.float32'}</strong></span>
+        {!isMobile && <span>&nbsp;&nbsp;|&nbsp;&nbsp;</span>}
+        <span>Elements: <strong style={{ color: 'var(--text-primary)' }}>{rows * cols}</strong></span>
       </div>
 
       <div className="tensor-grid">
@@ -103,14 +115,14 @@ export default function InteractiveTensor({ accentColor }) {
                 transition={{ delay: (r * cols + c) * 0.03 }}
                 style={{
                   background: getColor(val, maxVal),
-                  width: 52,
-                  height: 40,
+                  width: isMobile ? 38 : 52,
+                  height: isMobile ? 32 : 40,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   borderRadius: 6,
                   fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: 12,
+                  fontSize: isMobile ? 10 : 12,
                   fontWeight: 600,
                   color: 'white',
                   cursor: 'default',

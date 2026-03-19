@@ -45,14 +45,31 @@ const pageVariants = {
   exit: { opacity: 0, y: -30, scale: 0.98, filter: 'blur(8px)' },
 }
 
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= breakpoint)
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint}px)`)
+    const handler = (e) => setIsMobile(e.matches)
+    mq.addEventListener('change', handler)
+    return () => mq.removeEventListener('change', handler)
+  }, [breakpoint])
+  return isMobile
+}
+
 function App() {
   const { theme, toggleTheme } = useTheme()
+  const isMobile = useIsMobile()
   const [activeLesson, setActiveLesson] = useState('tensors')
-  const [sidebarOpen, setSidebarOpen] = useState(true)
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 768)
   const [completedLessons, setCompletedLessons] = useState(new Set())
   const [mouseGlow, setMouseGlow] = useState({ x: 0, y: 0 })
   const mainRef = useRef(null)
   const scrollRef = useRef(null)
+
+  const handleLessonChange = (id) => {
+    setActiveLesson(id)
+    if (isMobile) setSidebarOpen(false)
+  }
 
   const activeIdx = lessons.findIndex(l => l.id === activeLesson)
   const ActiveComponent = lessons[activeIdx]?.component
@@ -81,12 +98,12 @@ function App() {
       if (e.key === 'ArrowDown' || e.key === 'j') {
         e.preventDefault()
         const next = Math.min(activeIdx + 1, lessons.length - 1)
-        setActiveLesson(lessons[next].id)
+        handleLessonChange(lessons[next].id)
       }
       if (e.key === 'ArrowUp' || e.key === 'k') {
         e.preventDefault()
         const prev = Math.max(activeIdx - 1, 0)
-        setActiveLesson(lessons[prev].id)
+        handleLessonChange(lessons[prev].id)
       }
       if (e.key === 'b') {
         setSidebarOpen(p => !p)
@@ -107,11 +124,25 @@ function App() {
       <Sidebar
         lessons={lessons}
         activeLesson={activeLesson}
-        setActiveLesson={setActiveLesson}
+        setActiveLesson={handleLessonChange}
         isOpen={sidebarOpen}
         toggle={() => setSidebarOpen(!sidebarOpen)}
         completedLessons={completedLessons}
       />
+
+      {/* Mobile backdrop overlay */}
+      <AnimatePresence>
+        {isMobile && sidebarOpen && (
+          <motion.div
+            className="sidebar-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
       <main
         className={`main-content ${sidebarOpen ? '' : 'expanded'}`}
@@ -221,7 +252,7 @@ function App() {
                 {activeIdx > 0 && (
                   <button
                     className="nav-footer-btn prev"
-                    onClick={() => setActiveLesson(lessons[activeIdx - 1].id)}
+                    onClick={() => handleLessonChange(lessons[activeIdx - 1].id)}
                     style={{ '--btn-color': lessons[activeIdx - 1].color }}
                   >
                     <span className="nav-footer-arrow">←</span>
@@ -235,7 +266,7 @@ function App() {
                 {activeIdx < lessons.length - 1 && (
                   <button
                     className="nav-footer-btn next"
-                    onClick={() => setActiveLesson(lessons[activeIdx + 1].id)}
+                    onClick={() => handleLessonChange(lessons[activeIdx + 1].id)}
                     style={{ '--btn-color': lessons[activeIdx + 1].color }}
                   >
                     <div style={{ textAlign: 'right' }}>
