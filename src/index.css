@@ -1,0 +1,86 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg-void, #060610);
+  color: var(--text-primary, #e4e4f0);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Selection highlighting */
+::selection {
+  background: rgba(77, 171, 247, 0.25);
+  color: #fff;
+}
+
+[data-theme="light"] ::selection {
+  background: rgba(25, 113, 194, 0.25);
+  color: #1a1a1a;
+}
+
+code {
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 12.5px;
+  background: rgba(255, 165, 77, 0.08);
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: #FFA94D;
+  border: 1px solid rgba(255, 165, 77, 0.1);
+}
+
+[data-theme="light"] code {
+  background: rgba(180, 100, 20, 0.08);
+  color: #B45A00;
+  border-color: rgba(180, 100, 20, 0.15);
+}
+
+a {
+  color: #4DABF7;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: #74C0FC;
+  text-decoration: underline;
+}
+
+[data-theme="light"] a {
+  color: #1971C2;
+}
+[data-theme="light"] a:hover {
+  color: #1260A8;
+}
+
+strong {
+  color: #f0f0ff;
+  font-weight: 700;
+}
+
+[data-theme="light"] strong {
+  color: #1a1815;
+}
+
+ul, ol {
+  padding-left: 20px;
+}
+
+li {
+  margin: 4px 0;
+}
+
+/* Smooth global transitions */
+*, *::before, *::after {
+  transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
